@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year 2027 ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================
+           Base & Festive Midnight-Purple-Gold Theme
+           ========================================== */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at top, #2e1065 0%, #170a2e 45%, #090414 100%);
+            color: #fdf8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Shimmering Gold Gradient Text */
+        .gold-text {
+            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 45%, #fde68a 75%, #fbbf24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(30, 14, 58, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(253, 230, 138, 0.22);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Glowing Gold & Rose Photo Frame */
+        .photo-frame {
+            position: relative;
+            background: linear-gradient(145deg, #fde68a, #d97706, #ec4899, #fde68a);
+            padding: 4px;
+            border-radius: 1.75rem;
+            box-shadow: 0 0 35px rgba(245, 158, 11, 0.35), 0 0 65px rgba(236, 72, 153, 0.22);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .photo-frame.drag-over {
+            transform: scale(1.02);
+            box-shadow: 0 0 55px rgba(253, 230, 138, 0.65), 0 0 85px rgba(236, 72, 153, 0.45);
+        }
+
+        /* Primary Festive Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #ec4899 100%);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 8px 25px rgba(236, 72, 153, 0.45);
+        }
+
+        .btn-gold:active {
+            transform: translateY(0);
+        }
+
+        /* Background Canvases */
+        #fireworksCanvas, #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(24, 12, 46, 0.92);
+            border: 1px solid rgba(253, 230, 138, 0.45);
+            color: #fef08a;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Animated Background Layers -->
+    <canvas id="fireworksCanvas"></canvas>
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Hidden File Input for Photo Upload -->
+    <input type="file" id="photoInput" accept="image/*" class="hidden" />
+
+    <!-- Toast Notification -->
+    <div id="toast">Message copied to clipboard! ✨</div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 w-full border-b border-amber-200/15 bg-[#120726]/75 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-pink-500 flex items-center justify-center shadow-lg text-slate-950 font-extrabold text-sm">
+                    27
+                </span>
+                <span id="navBrand"
+                      contenteditable="true"
+                      spellcheck="false"
+                      title="Click to edit title"
+                      class="font-bold text-sm sm:text-base tracking-wide gold-text outline-none border-b border-transparent focus:border-amber-300/60 px-1">
+                    Happy New Year 2027
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="toggleFireworksBtn"
+                        class="px-3 py-2 rounded-full glass-card text-xs sm:text-sm font-medium text-amber-200 hover:bg-white/10 transition cursor-pointer inline-flex items-center gap-1.5">
+                    <span>🎆</span>
+                    <span id="fireworksStatus">Fireworks: ON</span>
+                </button>
+                <button id="downloadBtn"
+                        class="btn-gold px-4 py-2 rounded-full text-xs sm:text-sm font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Download index.html</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-12 sm:space-y-16">
+
+        <!-- Hero Section -->
+        <section class="text-center max-w-3xl mx-auto space-y-4">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-amber-200 text-xs sm:text-sm font-medium tracking-wider uppercase">
+                <span>✨</span>
+                <span>Cheers to a Magical New Beginning</span>
+                <span>🥂</span>
+            </div>
+
+            <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold gold-text font-display leading-tight">
+                Happy New Year 2027
+            </h1>
+
+            <p class="text-sm sm:text-lg text-amber-100/85 max-w-xl mx-auto leading-relaxed">
+                Wishing you a year filled with sparkling moments, endless smiles, warm memories, and every dream your heart wishes for.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button onclick="document.getElementById('photoInput').click()"
+                        class="btn-gold px-6 py-3 rounded-full text-sm sm:text-base font-semibold text-white inline-flex items-center gap-2 cursor-pointer">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span>Upload Photo</span>
+                </button>
+                <button id="launchBurstBtn"
+                        class="px-6 py-3 rounded-full glass-card text-amber-100 font-semibold text-sm sm:text-base hover:bg-white/10 transition inline-flex items-center gap-2 cursor-pointer">
+                    <span>🎇</span>
+                    <span>Launch Fireworks</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Live Countdown Timer -->
+        <section class="max-w-3xl mx-auto w-full">
+            <div class="glass-card rounded-3xl p-5 sm:p-8 text-center space-y-5">
+                <h2 id="countdownTitle" class="font-display text-xl sm:text-2xl text-amber-200">
+                    Countdown to January 1, 2027
+                </h2>
+                <div class="grid grid-cols-4 gap-2 sm:gap-5">
+                    <div class="bg-[#120726]/70 rounded-2xl p-3 sm:p-5 border border-amber-300/20">
+                        <div id="days" class="text-2xl sm:text-5xl font-extrabold gold-text">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-widest text-amber-200/75 mt-1">Days</div>
+                    </div>
+                    <div class="bg-[#120726]/70 rounded-2xl p-3 sm:p-5 border border-amber-300/20">
+                        <div id="hours" class="text-2xl sm:text-5xl font-extrabold gold-text">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-widest text-amber-200/75 mt-1">Hours</div>
+                    </div>
+                    <div class="bg-[#120726]/70 rounded-2xl p-3 sm:p-5 border border-amber-300/20">
+                        <div id="minutes" class="text-2xl sm:text-5xl font-extrabold gold-text">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-widest text-amber-200/75 mt-1">Minutes</div>
+                    </div>
+                    <div class="bg-[#120726]/70 rounded-2xl p-3 sm:p-5 border border-amber-300/20">
+                        <div id="seconds" class="text-2xl sm:text-5xl font-extrabold gold-text">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-widest text-amber-200/75 mt-1">Seconds</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Glowing Photo Frame Section -->
+        <section class="max-w-md mx-auto w-full">
+            <div id="photoDropZone" class="photo-frame">
+                <div class="bg-[#16092c] rounded-[1.55rem] overflow-hidden">
+                    <!-- Image Container -->
+                    <div onclick="document.getElementById('photoInput').click()"
+                         class="relative aspect-[4/5] w-full flex items-center justify-center cursor-pointer overflow-hidden group">
+                        <img id="uploadedPhoto"
+                             src=""
+                             alt="Special New Year 2027 Portrait"
+                             class="hidden w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+
+                        <!-- Upload Placeholder -->
+                        <div id="photoPlaceholder" class="text-center p-8 space-y-4">
+                            <div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-amber-300/25 to-pink-500/25 border border-amber-300/45 flex items-center justify-center text-amber-200">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <h3 class="font-display text-2xl text-amber-100">Add a Special Photo</h3>
+                            <p class="text-xs sm:text-sm text-amber-100/75">
+                                Click here or drag & drop a photo to display it inside the glowing New Year frame.
+                            </p>
+                            <span class="inline-block px-5 py-2 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-semibold">
+                                Choose Photo
+                            </span>
+                        </div>
+
+                        <!-- Bottom Gradient Overlay -->
+                        <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#16092c] via-[#16092c]/60 to-transparent pointer-events-none"></div>
+
+                        <!-- Editable Caption Inside Frame -->
+                        <div class="absolute inset-x-0 bottom-0 p-5 text-center" onclick="event.stopPropagation()">
+                            <p id="recipientName"
+                               contenteditable="true"
+                               spellcheck="false"
+                               class="font-display italic text-2xl text-amber-100 outline-none border-b border-transparent focus:border-amber-300/60 inline-block px-2">
+                                For Someone Truly Special
+                            </p>
+                            <p id="senderLine"
+                               contenteditable="true"
+                               spellcheck="false"
+                               class="text-xs uppercase tracking-[0.2em] text-pink-200/90 mt-1 outline-none">
+                                With Love • Best Wishes for 2027
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Frame Footer Bar -->
+                    <div class="px-5 py-3 bg-[#110622] border-t border-white/10 flex items-center justify-between text-xs">
+                        <span class="text-amber-200/70">Click caption above to edit names</span>
+                        <button onclick="document.getElementById('photoInput').click()"
+                                class="text-amber-300 hover:text-amber-100 font-semibold cursor-pointer">
+                            Change Photo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Special New Year 2027 Wishes Section -->
+        <section class="space-y-6">
+            <div class="text-center space-y-2">
+                <h2 class="font-display text-3xl sm:text-4xl font-bold gold-text">
+                    Special New Year 2027 Wishes
+                </h2>
+                <p class="text-sm sm:text-base text-amber-100/80">
+                    Heartfelt romantic and friendly wishes you can copy and share with one click.
+                </p>
+            </div>
+
+            <!-- Wishes Grid -->
+            <div id="wishesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Cards populated by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Interactive Create Custom Wish Form -->
+        <section class="max-w-2xl mx-auto w-full">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+                <div class="text-center space-y-1">
+                    <h3 class="font-display text-2xl sm:text-3xl font-bold gold-text">
+                        Create Custom Wish
+                    </h3>
+                    <p class="text-xs sm:text-sm text-amber-100/75">
+                        Write your own personalized English New Year 2027 wish and add it to the collection above.
+                    </p>
+                </div>
+
+                <form id="customWishForm" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="wishCategory" class="block text-xs font-medium text-amber-200 mb-1.5">Category</label>
+                            <select id="wishCategory"
+                                    class="w-full rounded-xl bg-[#120726]/80 border border-amber-300/30 px-4 py-2.5 text-sm text-amber-50 focus:outline-none focus:border-amber-300">
+                                <option value="Romantic ❤️">Romantic ❤️</option>
+                                <option value="Sweet & Warm ✨">Sweet & Warm ✨</option>
+                                <option value="Friendship 🌟">Friendship 🌟</option>
+                                <option value="Poetic Quote 💫">Poetic Quote 💫</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="wishFrom" class="block text-xs font-medium text-amber-200 mb-1.5">From (Your Name)</label>
+                            <input type="text" id="wishFrom" placeholder="e.g., Yours Always"
+                                   class="w-full rounded-xl bg-[#120726]/80 border border-amber-300/30 px-4 py-2.5 text-sm text-amber-50 placeholder-amber-200/40 focus:outline-none focus:border-amber-300" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="wishText" class="block text-xs font-medium text-amber-200 mb-1.5">Your Custom Wish</label>
+                        <textarea id="wishText" rows="3" required placeholder="Write a heartfelt New Year 2027 wish in English..."
+                                  class="w-full rounded-xl bg-[#120726]/80 border border-amber-300/30 px-4 py-3 text-sm text-amber-50 placeholder-amber-200/40 focus:outline-none focus:border-amber-300"></textarea>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full btn-gold py-3 rounded-xl text-sm sm:text-base font-semibold text-white cursor-pointer">
+                        Add Custom Wish ✨
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 mt-10 border-t border-amber-200/15 bg-[#120726]/75 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-amber-100/75">
+            <p class="font-semibold gold-text">Happy New Year 2027 ✨</p>
+            <p>Crafted with warmth, sparkle & golden memories</p>
+        </div>
+    </footer>
+
+    <script>
+        /* ==========================================
+           Toast Notification Helper
+           ========================================== */
+        const toast = document.getElementById('toast');
+        let toastTimer;
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2600);
+        }
+
+        /* ==========================================
+           Clipboard Copy Helper (iFrame safe)
+           ========================================== */
+        function copyText(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Wish copied to clipboard! ✨');
+            } catch (err) {
+                showToast('Could not copy text.');
+            }
+            document.body.removeChild(temp);
+        }
+
+        /* ==========================================
+           Default English Wishes Data & Rendering
+           ========================================== */
+        const initialWishes = [
+            {
+                category: 'Romantic ❤️',
+                text: 'May 2027 bring you every bit of happiness your beautiful heart deserves. Your smile lights up my entire world—here is to another magical year together. Happy New Year 2027!',
+                from: 'With All My Love'
+            },
+            {
+                category: 'Sweet & Warm ✨',
+                text: 'The best memory of the past year was sharing moments with you, and my favorite wish for 2027 is to keep seeing you shine even brighter every single day.',
+                from: 'Always Thinking of You'
+            },
+            {
+                category: 'Friendship 🌟',
+                text: 'Some people make not just a year, but a whole lifetime more beautiful. Wishing you endless laughter, success, and unforgettable adventures in 2027!',
+                from: 'Your Best Cheerleader'
+            },
+            {
+                category: 'Poetic Quote 💫',
+                text: 'A new year arrives with fresh golden light, bringing calm to your evenings and joy to your mornings. May every quiet dream of yours come true in 2027.',
+                from: 'Warmest Wishes'
+            }
+        ];
+
+        const wishesGrid = document.getElementById('wishesGrid');
+
+        function renderWishCard(wish, prepend = false) {
+            const card = document.createElement('article');
+            card.className = 'glass-card rounded-2xl p-6 flex flex-col justify-between gap-4 hover:border-amber-300/45 transition';
+
+            const badge = document.createElement('span');
+            badge.className = 'inline-block self-start px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-medium';
+            badge.textContent = wish.category;
+
+            const quote = document.createElement('p');
+            quote.className = 'text-sm sm:text-base text-amber-50/95 leading-relaxed font-display italic';
+            quote.textContent = `"${wish.text}"`;
+
+            const footer = document.createElement('div');
+            footer.className = 'flex items-center justify-between pt-3 border-t border-white/10 text-xs';
+
+            const sender = document.createElement('span');
+            sender.className = 'text-pink-200/85 font-medium';
+            sender.textContent = wish.from ? `— ${wish.from}` : '— Happy New Year 2027';
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'px-3 py-1.5 rounded-full bg-white/10 hover:bg-amber-400/25 text-amber-200 font-medium transition cursor-pointer';
+            copyBtn.textContent = 'Copy Wish';
+            copyBtn.addEventListener('click', () => copyText(`${wish.text} ${wish.from ? '— ' + wish.from : ''}`));
+
+            footer.appendChild(sender);
+            footer.appendChild(copyBtn);
+
+            card.appendChild(badge);
+            card.appendChild(quote);
+            card.appendChild(footer);
+
+            if (prepend) {
+                wishesGrid.prepend(card);
+            } else {
+                wishesGrid.appendChild(card);
+            }
+        }
+
+        initialWishes.forEach((wish) => renderWishCard(wish));
+
+        /* Handle Custom Wish Form Submission */
+        document.getElementById('customWishForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const category = document.getElementById('wishCategory').value;
+            const from = document.getElementById('wishFrom').value.trim();
+            const text = document.getElementById('wishText').value.trim();
+
+            if (!text) return;
+
+            renderWishCard({ category, from, text }, true);
+            document.getElementById('wishText').value = '';
+            document.getElementById('wishFrom').value = '';
+            showToast('Your custom wish has been added! 🎉');
+            launchFirework();
+        });
+
+        /* ==========================================
+           Live Countdown Timer to January 1, 2027
+           ========================================== */
+        const targetDate = new Date('2027-01-01T00:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                document.getElementById('countdownTitle').textContent = 'Welcome to 2027! Happy New Year! 🎉';
+                document.getElementById('days').textContent = '00';
+                document.getElementById('hours').textContent = '00';
+                document.getElementById('minutes').textContent = '00';
+                document.getElementById('seconds').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        /* ==========================================
+           Photo Upload & Drag-and-Drop Support
+           ========================================== */
+        const photoInput = document.getElementById('photoInput');
+        const uploadedPhoto = document.getElementById('uploadedPhoto');
+        const photoPlaceholder = document.getElementById('photoPlaceholder');
+        const photoDropZone = document.getElementById('photoDropZone');
+
+        function handlePhotoFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Please select a valid image file.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                uploadedPhoto.src = event.target.result;
+                uploadedPhoto.classList.remove('hidden');
+                photoPlaceholder.classList.add('hidden');
+                showToast('Photo added to your New Year frame! ✨');
+                launchFirework();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        photoInput.addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
+
+        ['dragenter', 'dragover'].forEach((evt) => {
+            photoDropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                photoDropZone.classList.add('drag-over');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach((evt) => {
+            photoDropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                photoDropZone.classList.remove('drag-over');
+            });
+        });
+
+        photoDropZone.addEventListener('drop', (e) => {
+            handlePhotoFile(e.dataTransfer.files[0]);
+        });
+
+        /* ==========================================
+           Download Customized index.html
+           ========================================== */
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Downloaded index.html successfully! 🎆');
+            } catch (err) {
+                showToast('Unable to download file.');
+            }
+        });
+
+        /* ==========================================
+           Animated Fireworks & Falling Confetti
+           ========================================== */
+        const fwCanvas = document.getElementById('fireworksCanvas');
+        const fwCtx = fwCanvas.getContext('2d');
+        const cfCanvas = document.getElementById('confettiCanvas');
+        const cfCtx = cfCanvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+        let confetti = [];
+        let autoFireworks = true;
+
+        function resizeCanvases() {
+            width = fwCanvas.width = cfCanvas.width = window.innerWidth;
+            height = fwCanvas.height = cfCanvas.height = window.innerHeight;
+            initConfetti();
+        }
+
+        function initConfetti() {
+            confetti = [];
+            const count = Math.min(50, Math.floor(width / 25));
+            const colors = ['#fde68a', '#f59e0b', '#ec4899', '#f472b6', '#ffffff'];
+            for (let i = 0; i < count; i++) {
+                confetti.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    w: Math.random() * 6 + 3,
+                    h: Math.random() * 4 + 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 1.1 + 0.4,
+                    speedX: Math.random() * 0.6 - 0.3,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: Math.random() * 0.04 - 0.02
+                });
+            }
+        }
+
+        function launchFirework(x, y) {
+            const originX = x !== undefined ? x : Math.random() * width * 0.8 + width * 0.1;
+            const originY = y !== undefined ? y : Math.random() * height * 0.45 + height * 0.08;
+            const palette = ['#fde68a', '#fbbf24', '#f472b6', '#ec4899', '#c084fc', '#ffffff'];
+            const color = palette[Math.floor(Math.random() * palette.length)];
+            const count = 42;
+
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                const speed = Math.random() * 4 + 1.5;
+                particles.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.015 + 0.012,
+                    color: i % 3 === 0 ? '#fde68a' : color,
+                    size: Math.random() * 2.5 + 1.5
+                });
+            }
+        }
+
+        function animate() {
+            // Clear fireworks with subtle trail
+            fwCtx.globalCompositeOperation = 'destination-out';
+            fwCtx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+            fwCtx.fillRect(0, 0, width, height);
+            fwCtx.globalCompositeOperation = 'lighter';
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.04; // gravity
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                fwCtx.beginPath();
+                fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                fwCtx.fillStyle = p.color;
+                fwCtx.globalAlpha = p.alpha;
+                fwCtx.fill();
+            }
+            fwCtx.globalAlpha = 1;
+
+            // Draw falling golden confetti
+            cfCtx.clearRect(0, 0, width, height);
+            for (const c of confetti) {
+                c.y += c.speedY;
+                c.x += c.speedX;
+                c.angle += c.spin;
+                if (c.y > height + 10) {
+                    c.y = -10;
+                    c.x = Math.random() * width;
+                }
+                cfCtx.save();
+                cfCtx.translate(c.x, c.y);
+                cfCtx.rotate(c.angle);
+                cfCtx.fillStyle = c.color;
+                cfCtx.globalAlpha = 0.7;
+                cfCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+                cfCtx.restore();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Toggle Auto Fireworks
+        const toggleBtn = document.getElementById('toggleFireworksBtn');
+        const fwStatus = document.getElementById('fireworksStatus');
+        toggleBtn.addEventListener('click', () => {
+            autoFireworks = !autoFireworks;
+            fwStatus.textContent = autoFireworks ? 'Fireworks: ON' : 'Fireworks: OFF';
+        });
+
+        // Manual Fireworks Burst Button
+        document.getElementById('launchBurstBtn').addEventListener('click', () => {
+            launchFirework();
+            setTimeout(() => launchFirework(), 180);
+            setTimeout(() => launchFirework(), 360);
+        });
+
+        // Auto Launch Interval
+        setInterval(() => {
+            if (autoFireworks) launchFirework();
+        }, 2200);
+
+        // Start on Window Load
+        window.addEventListener('resize', resizeCanvases);
+        window.onload = function () {
+            resizeCanvases();
+            launchFirework();
+            animate();
+        };
+    </script>
+</body>
+</html>
